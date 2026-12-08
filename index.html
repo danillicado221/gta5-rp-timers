@@ -1272,6 +1272,11 @@
     }
     .timer-signal label { color: var(--muted); font-size: .72rem; }
     .timer-signal select { font-size: .88rem; }
+    .timer-audio-settings { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 14px; margin: 0 0 12px; }
+    .timer-volume { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: .83rem; }
+    .timer-volume input { width: clamp(72px, 24vw, 146px); margin: 0; accent-color: var(--lime); cursor: pointer; }
+    .timer-volume output { min-width: 4ch; color: var(--lime); text-align: right; font-variant-numeric: tabular-nums; }
+    #timer-storage-status { margin: 0 0 10px; color: #ffce8b; }
     .actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 12px; }
     .custom .timer-form .actions { grid-template-columns: 1fr auto auto; }
     .actions button, .sound-preview {
@@ -1530,6 +1535,14 @@
               Новый таймер
             </button>
           </header>
+          <div class="timer-audio-settings" id="timer-audio-settings" hidden>
+            <label class="timer-volume" for="timer-volume">Громкость
+              <input id="timer-volume" type="range" min="0" max="100" step="1" value="85" aria-describedby="timer-audio-hint">
+              <output id="timer-volume-value" for="timer-volume">85%</output>
+            </label>
+            <p class="timer-hint" id="timer-audio-hint">30 сигналов по 3–5 секунд. Выбери звук и нажми «Послушать» на карточке таймера.</p>
+          </div>
+          <p class="timer-hint" id="timer-storage-status" role="status" hidden></p>
 
           <div class="timers">
             <article class="card" data-timer="rednecks" aria-labelledby="rednecks-title">
@@ -2579,12 +2592,17 @@
       updateFilter();
       new ResizeObserver(draw).observe(viewport);
     })();
+  </script>
 
+  <script>
     'use strict';
 
     const storagePrefix = 'gta5-rp-timers.v1.';
     const customPrefix = 'custom-';
     const sound = document.querySelector('#sound');
+    const volume = document.querySelector('#timer-volume');
+    const volumeValue = document.querySelector('#timer-volume-value');
+    const storageStatus = document.querySelector('#timer-storage-status');
     const timerList = document.querySelector('.timers');
     const controlsTemplate = document.querySelector('#timer-controls');
     const signalTemplate = document.querySelector('#signal-controls');
@@ -2596,45 +2614,131 @@
     const newTimerForm = dialog.querySelector('form');
     const nameInput = newTimerForm.querySelector('input');
     const timers = new Map();
-    const signals = new Map([
-      ['classic', { label: 'Мелодия', type: 'triangle', notes: [523.25, 659.25, 783.99], interval: 0.13, length: 0.28, level: 0.17 }],
-      ['arcade', { label: 'Аркада', type: 'square', notes: [392, 523.25, 659.25, 1046.5], interval: 0.09, length: 0.14, level: 0.07 }],
-      ['pulse', { label: 'Пульс', type: 'triangle', notes: [784, 784, 784], interval: 0.24, length: 0.16, level: 0.16 }],
-      ['bell', { label: 'Колокольчик', type: 'sine', notes: [1318.51, 987.77], interval: 0.28, length: 0.55, level: 0.20 }]
-    ]);
+    // Название, тембр, интервал в секундах и ноты MIDI; 0 означает паузу.
+    const signals = new Map(Object.entries({
+      classic: ['Мелодия', 'triangle', .30, [72, 76, 79, 84, 0, 79, 76, 72, 0, 76, 79, 84]],
+      arcade: ['Аркада', 'square', .24, [67, 72, 76, 84, 0, 67, 72, 76, 86, 0, 74, 79, 83, 91, 84]],
+      pulse: ['Пульс', 'triangle', .31, [79, 79, 0, 79, 79, 0, 84, 84, 0, 79, 79, 79]],
+      bell: ['Колокольчик', 'sine', .52, [88, 83, 0, 88, 83, 0, 86, 88]],
+      alarm: ['Будильник', 'square', .28, [81, 81, 81, 0, 81, 81, 81, 0, 84, 84, 84, 81]],
+      siren: ['Сирена', 'sawtooth', .32, [67, 70, 74, 77, 74, 70, 67, 70, 74, 77, 74, 70, 67]],
+      dispatch: ['Рация', 'square', .26, [84, 0, 72, 72, 0, 84, 0, 75, 75, 0, 84, 0, 72, 84]],
+      beacon: ['Маяк', 'sine', .48, [79, 84, 0, 79, 84, 0, 79, 86, 84]],
+      double: ['Двойной сигнал', 'triangle', .32, [81, 84, 0, 0, 81, 84, 0, 0, 81, 84, 0, 81, 84]],
+      triple: ['Три коротких', 'square', .25, [76, 76, 76, 0, 0, 76, 76, 76, 0, 0, 81, 81, 81, 0, 81]],
+      rising: ['Подъём', 'triangle', .28, [60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79, 84]],
+      falling: ['Спуск', 'sine', .29, [88, 86, 84, 81, 79, 76, 74, 72, 71, 69, 67, 64, 60]],
+      fanfare: ['Фанфары', 'sawtooth', .34, [65, 65, 72, 77, 0, 74, 77, 81, 0, 77, 81, 84]],
+      victory: ['Победа', 'triangle', .29, [72, 76, 79, 83, 84, 0, 79, 81, 84, 88, 0, 91, 88]],
+      neon: ['Неон', 'sawtooth', .28, [67, 74, 70, 77, 0, 67, 74, 70, 79, 0, 70, 77, 82, 79]],
+      retro: ['Ретро-консоль', 'square', .24, [72, 72, 79, 72, 0, 75, 75, 82, 75, 0, 77, 77, 84, 77, 72]],
+      chase: ['Погоня', 'sawtooth', .24, [62, 62, 69, 62, 65, 65, 72, 65, 67, 67, 74, 67, 70, 72, 74, 79]],
+      radar: ['Радар', 'sine', .44, [81, 0, 86, 0, 81, 0, 86, 0, 93]],
+      coins: ['Монеты', 'sine', .26, [84, 91, 96, 0, 83, 90, 95, 0, 84, 91, 96, 0, 88, 96]],
+      diamond: ['Кристалл', 'sine', .36, [79, 83, 86, 90, 86, 83, 0, 81, 85, 88, 93, 88]],
+      doorbell: ['Дверной звонок', 'triangle', .48, [79, 72, 0, 79, 72, 0, 84, 76, 72]],
+      clock: ['Куранты', 'triangle', .50, [76, 72, 74, 67, 0, 67, 74, 76, 72]],
+      attention: ['Внимание', 'square', .30, [79, 76, 79, 0, 79, 76, 79, 0, 84, 81, 84, 79]],
+      urgency: ['Тревога', 'sawtooth', .27, [81, 77, 81, 77, 0, 83, 79, 83, 79, 0, 84, 81, 84, 81]],
+      horn: ['Горн', 'sawtooth', .43, [69, 74, 77, 0, 69, 74, 77, 0, 81, 77]],
+      knock: ['Стук', 'triangle', .28, [64, 60, 0, 64, 60, 0, 67, 64, 0, 67, 64, 60, 0, 64]],
+      alternator: ['Перекличка', 'square', .29, [72, 84, 72, 84, 0, 74, 86, 74, 86, 0, 76, 88, 76, 88]],
+      orbit: ['Орбита', 'sine', .34, [72, 81, 77, 88, 0, 74, 83, 79, 90, 0, 76, 84, 91]],
+      turbo: ['Турбо', 'square', .23, [64, 67, 71, 76, 0, 67, 71, 74, 79, 0, 69, 72, 76, 81, 88, 84]],
+      finish: ['Финиш', 'triangle', .34, [67, 74, 79, 0, 69, 76, 81, 0, 71, 79, 83, 86]]
+    }));
     const AudioContextClass = window.AudioContext ?? window.webkitAudioContext;
     const finishFormat = new Intl.DateTimeFormat('ru-RU', {
       day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit'
     });
     let audio;
+    let audioInput;
     let audioOutput;
+    let activePreview;
+
+    function browserStorage(name) {
+      try { return window[name]; } catch { return null; }
+    }
+
+    const permanentStorage = browserStorage('localStorage');
+    const tabStorage = browserStorage('sessionStorage');
+    const unsaved = new Map();
+    function showStorageStatus(mode) {
+      storageStatus.hidden = mode === 'permanent';
+      storageStatus.textContent = mode === 'tab'
+        ? 'Браузер ограничил сохранение. Таймеры и настройки сохраняются при обновлении этой вкладки, пока она открыта.'
+        : mode === 'memory'
+          ? 'Сохранение отключено браузером. После перезагрузки таймеры и настройки этой сессии могут сброситься.'
+          : '';
+    }
+
+    function readStorage(storage, key) {
+      try { return storage?.getItem(key) ?? null; } catch { return null; }
+    }
 
     function load(key) {
+      const fullKey = storagePrefix + key;
       try {
-        return JSON.parse(localStorage.getItem(storagePrefix + key));
+        return JSON.parse(unsaved.get(fullKey) ?? readStorage(tabStorage, fullKey) ?? readStorage(permanentStorage, fullKey));
       } catch {
         return null;
       }
     }
 
     function save(key, value) {
+      const fullKey = storagePrefix + key;
+      const data = JSON.stringify(value);
       try {
-        localStorage.setItem(storagePrefix + key, JSON.stringify(value));
+        if (!permanentStorage) throw new Error('Persistent storage unavailable');
+        if (value === null) permanentStorage.removeItem(fullKey);
+        else permanentStorage.setItem(fullKey, data);
       } catch {
-        // The current page still works when browser storage is unavailable.
+        try {
+          if (!tabStorage) throw new Error('Tab storage unavailable');
+          tabStorage.setItem(fullKey, data);
+          unsaved.delete(fullKey);
+          showStorageStatus('tab');
+        } catch {
+          unsaved.set(fullKey, data);
+          showStorageStatus('memory');
+        }
+        return;
       }
+      unsaved.delete(fullKey);
+      try { tabStorage?.removeItem(fullKey); } catch { /* Optional fallback. */ }
+      if (!unsaved.size && !storageKeys(tabStorage).some(key => key.startsWith(storagePrefix))) showStorageStatus('permanent');
     }
 
-    function savedCustomKeys() {
+    function storageKeys(storage) {
       try {
-        return Object.keys(localStorage)
-          .filter(key => key.startsWith(storagePrefix + customPrefix))
-          .sort()
-          .map(key => key.slice(storagePrefix.length));
+        return storage ? Object.keys(storage) : [];
       } catch {
         return [];
       }
     }
+
+    function savedKeys(prefix) {
+      return [...new Set([...storageKeys(permanentStorage), ...storageKeys(tabStorage), ...unsaved.keys()])]
+        .filter(key => key.startsWith(storagePrefix + prefix))
+        .map(key => key.slice(storagePrefix.length));
+    }
+
+    // Test actual writes: some browsers expose Storage even when writes are blocked.
+    function storageAvailable(storage) {
+      if (!storage) return false;
+      const probe = `${storagePrefix}probe-${Date.now()}-${Math.random()}`;
+      try {
+        storage.setItem(probe, '1');
+        storage.removeItem(probe);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    showStorageStatus(storageAvailable(permanentStorage) && !storageKeys(tabStorage).some(key => key.startsWith(storagePrefix))
+      ? 'permanent'
+      : storageAvailable(tabStorage) ? 'tab' : 'memory');
 
     function searchText(text) {
       return text.toLowerCase().replaceAll('ё', 'е');
@@ -3217,13 +3321,7 @@
         }
       }
 
-      try {
-        const storageStart = storagePrefix + prefix;
-        Object.keys(localStorage).filter(key => key.startsWith(storageStart))
-          .forEach(key => readEntry(key.slice(storagePrefix.length)));
-      } catch {
-        // Tracking still works in memory if browser storage is disabled.
-      }
+      savedKeys(prefix).forEach(readEntry);
 
       function updateEntry(task, base, repeatable, remove) {
         const day = dayKey(new Date());
@@ -3234,11 +3332,7 @@
         if (remove) {
           if (!key || !entries.has(key)) return;
           entries.delete(key);
-          try {
-            localStorage.removeItem(storagePrefix + key);
-          } catch {
-            // In-memory entries can also be removed.
-          }
+          save(key, null);
         } else {
           if (!repeatable && entries.has(key)) return;
           const entryKey = repeatable
@@ -3373,9 +3467,10 @@
         render();
       });
       window.addEventListener('storage', event => {
-        if (event.storageArea !== localStorage) return;
+        if (event.storageArea !== permanentStorage) return;
         if (event.key === null) {
           entries.clear();
+          savedKeys(prefix).forEach(readEntry);
           readRewardSettings();
         } else if (event.key === storagePrefix + rateKey || event.key === storagePrefix + promotionKey) {
           readRewardSettings();
@@ -3403,28 +3498,46 @@
       if (!sound.checked || !AudioContextClass) return;
       if (!audio) {
         audio = new AudioContextClass();
+        audioInput = audio.createDynamicsCompressor();
+        audioInput.threshold.value = -12;
+        audioInput.ratio.value = 6;
         audioOutput = audio.createGain();
-        audioOutput.connect(audio.destination);
+        audioOutput.gain.value = Number(volume.value) / 100;
+        audioInput.connect(audioOutput).connect(audio.destination);
       }
       if (audio.state !== 'running') return audio.resume().catch(() => {});
     }
 
-    function playSignal(key) {
+    function playSignal(key, preview = false) {
       if (!sound.checked || audio?.state !== 'running') return;
-      const { type, notes, interval, length, level } = signals.get(key);
+      const [, type, interval, notes] = signals.get(key);
+      const level = { sine: .48, triangle: .50, square: .34, sawtooth: .39 }[type];
+      const length = interval * .94;
       const start = audio.currentTime + 0.02;
-      notes.forEach((frequency, index) => {
+      const channel = audio.createGain();
+      if (preview) {
+        activePreview?.disconnect();
+        activePreview = channel;
+      }
+      channel.connect(audioInput);
+      notes.forEach((midi, index) => {
+        if (!midi) return;
         const time = start + index * interval;
         const note = audio.createOscillator();
-        const volume = audio.createGain();
+        const envelope = audio.createGain();
         note.type = type;
-        note.frequency.value = frequency;
-        volume.gain.setValueAtTime(0.001, time);
-        volume.gain.exponentialRampToValueAtTime(level, time + 0.02);
-        volume.gain.exponentialRampToValueAtTime(0.001, time + length - 0.01);
-        note.connect(volume).connect(audioOutput);
+        note.frequency.value = 440 * 2 ** ((midi - 69) / 12);
+        envelope.gain.setValueAtTime(0.001, time);
+        envelope.gain.exponentialRampToValueAtTime(level, time + 0.017);
+        envelope.gain.setValueAtTime(level * .86, time + length * .67);
+        envelope.gain.exponentialRampToValueAtTime(0.001, time + length);
+        note.connect(envelope).connect(channel);
         note.start(time);
         note.stop(time + length);
+        if (index === notes.length - 1) note.addEventListener('ended', () => {
+          channel.disconnect();
+          if (activePreview === channel) activePreview = null;
+        }, { once: true });
       });
     }
 
@@ -3433,13 +3546,16 @@
       const signal = controls.querySelector('select');
       const preview = controls.querySelector('.sound-preview');
       const initial = signals.has(preferred) ? preferred : fallback;
-      signals.forEach(({ label }, id) => signal.add(new Option(label, id, id === initial)));
+      signals.forEach(([label, , interval, notes], id) => {
+        const seconds = (interval * (notes.length - .06)).toFixed(1).replace('.', ',');
+        signal.add(new Option(`${label} · ${seconds} с`, id, id === initial));
+      });
       signal.value = initial;
       preview.disabled = !sound.checked || !AudioContextClass;
       preview.addEventListener('click', async () => {
         const selected = signal.value;
         await enableAudio();
-        playSignal(selected);
+        playSignal(selected, true);
       });
       form.querySelector('.actions').before(controls);
       return signal;
@@ -3658,11 +3774,7 @@
       remove.setAttribute('aria-label', `Удалить таймер: ${saved.name}`);
       remove.addEventListener('click', () => {
         if (!window.confirm(`Удалить таймер «${saved.name}»?`)) return;
-        try {
-          localStorage.removeItem(storagePrefix + key);
-        } catch {
-          // A timer can also be created and removed in memory only.
-        }
+        save(key, null);
         timers.delete(key);
         card.remove();
         addTimer.focus();
@@ -3684,15 +3796,23 @@
     updateCurrentCategory();
     window.addEventListener('hashchange', updateCurrentCategory);
     window.addEventListener('pageshow', updateCurrentCategory);
-    initializeBpFarm();
-    initializeFish();
-    initializeMedicalGuide();
-    initializeKitchen();
-
     sound.checked = load('sound') !== false;
+    const savedVolume = load('volume');
+    if (Number.isInteger(savedVolume) && savedVolume >= 0 && savedVolume <= 100) volume.value = savedVolume;
+
+    function updateVolume() {
+      volumeValue.value = `${volume.value}%`;
+      if (audioOutput) audioOutput.gain.setTargetAtTime(sound.checked ? Number(volume.value) / 100 : 0, audio.currentTime, .02);
+    }
+
+    updateVolume();
+    volume.addEventListener('input', () => {
+      save('volume', Number(volume.value));
+      updateVolume();
+    });
     sound.addEventListener('change', () => {
       save('sound', sound.checked);
-      if (audioOutput) audioOutput.gain.value = Number(sound.checked);
+      updateVolume();
       document.querySelectorAll('.sound-preview').forEach(button => {
         button.disabled = !sound.checked || !AudioContextClass;
       });
@@ -3704,7 +3824,7 @@
     timerList.querySelectorAll('[data-timer]').forEach(card => {
       timers.set(card.dataset.timer, createTimer(card));
     });
-    savedCustomKeys().forEach(key => {
+    savedKeys(customPrefix).sort().forEach(key => {
       const saved = load(key);
       if (typeof saved?.name === 'string' && saved.name.trim()) addCustomCard(key, saved);
     });
@@ -3712,6 +3832,7 @@
     const newDuration = addDurationFields(newTimerForm, 'new-timer');
     const newSignal = addSignalControls(newTimerForm);
     addTimer.hidden = false;
+    document.getElementById('timer-audio-settings').hidden = false;
     addTimer.addEventListener('click', () => {
       newTimerForm.reset();
       nameInput.setCustomValidity('');
@@ -3746,6 +3867,10 @@
     setInterval(updateTimers, 250);
     document.addEventListener('visibilitychange', updateTimers);
     window.addEventListener('pageshow', updateTimers);
+    initializeBpFarm();
+    initializeFish();
+    initializeMedicalGuide();
+    initializeKitchen();
   </script>
 </body>
 </html>
