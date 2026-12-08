@@ -246,6 +246,11 @@
       mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16'/%3E%3Cpath d='M9 4v4m6 2v4m-5 2v4' stroke-width='3'/%3E%3C/svg%3E") center / 21px 21px no-repeat;
       filter: none;
     }
+    .category-link[href="#laws"]::before {
+      background: currentColor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zm16 0h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6zM7 9h2m-2 4h2m6-4h2m-2 4h2'/%3E%3C/svg%3E") center / 21px 21px no-repeat;
+      filter: none;
+    }
     .category-link:hover { border-color: var(--theme-accent); }
     .category-ideas { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
     .category-ideas li { padding: 2px 0; color: var(--muted); font-size: .78rem; }
@@ -254,7 +259,7 @@
     .tool-section:not(:target, :has(:target)),
     body:has(.tool-section:target, .tool-section :target) :is(#home, #home-tools) { display: none; }
     #home-tools { padding: 18px 0 24px; }
-    #bp-farm, #predictions, #fish, #medical, #kitchen, #treasures, #bars, #map, #skills, #settings { padding-bottom: 24px; }
+    #bp-farm, #predictions, #fish, #medical, #kitchen, #treasures, #bars, #map, #skills, #settings, #laws { padding-bottom: 24px; }
     .home-tool .timer-hint { max-width: 62ch; }
     .home-tool + .home-tool { margin-top: 12px; }
     .home-tool a { color: inherit; text-decoration-color: var(--theme-accent); text-underline-offset: .15em; }
@@ -1428,6 +1433,65 @@
     }
     .settings-color-row output { color: var(--theme-accent); font: .78rem ui-monospace, monospace; }
 
+    .laws-panel {
+      padding: clamp(14px, 3vw, 23px);
+      border: 1px solid var(--theme-line);
+      border-radius: 16px;
+      background: var(--surface);
+    }
+    .laws-panel h2 { font-size: 1rem; }
+    .laws-form { display: grid; gap: 9px; margin-top: 12px; }
+    .laws-form label { display: block; min-width: 0; color: var(--muted); font-size: .79rem; }
+    .laws-form input, .laws-form select, .laws-password input {
+      width: 100%;
+      min-width: 0;
+      min-height: 41px;
+      margin-top: 3px;
+      padding: 6px 9px;
+      border: 1px solid #444651;
+      border-radius: 8px;
+      color: var(--text);
+      background: #121319;
+      font-size: .95rem;
+    }
+    .laws-login { max-width: 27rem; }
+    .laws-form button { justify-self: start; }
+    .laws-search { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr) auto; align-items: end; }
+    .laws-button {
+      min-height: 41px;
+      padding: 6px 12px;
+      border: 1px solid var(--theme-line);
+      border-radius: 8px;
+      color: var(--text);
+      background: #23242b;
+      font-size: .83rem;
+      font-weight: 750;
+    }
+    .laws-button:hover { border-color: var(--theme-accent); }
+    .laws-button[type="submit"] { color: #141418; background: var(--theme-accent); }
+    .laws-button:disabled { opacity: .6; }
+    .laws-toolbar, .laws-account { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .laws-user, .laws-account strong { overflow-wrap: anywhere; }
+    .laws-user { color: var(--muted); font-size: .8rem; }
+    .laws-feedback { margin: 8px 0 0; color: #ffce8b; font-size: .82rem; }
+    .laws-results { display: grid; gap: 8px; }
+    .laws-result { margin-top: 8px; padding: 13px; border: 1px solid var(--line); border-radius: 10px; background: #121319; }
+    .laws-result h3 { margin: 3px 0 10px; font-size: 1.03rem; }
+    .laws-result .laws-source { color: var(--theme-accent); font-size: .76rem; font-weight: 750; }
+    .laws-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .93rem; }
+    .laws-forum-link { display: inline-block; margin-top: 12px; color: var(--theme-accent); font-size: .78rem; }
+    .laws-match { text-align: left; overflow-wrap: anywhere; }
+    .laws-admin { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .laws-admin summary { cursor: pointer; color: var(--theme-accent); font-weight: 750; }
+    .laws-admin .laws-form { max-width: 27rem; }
+    .laws-password { margin: 10px 0; padding: 10px; border: 1px solid var(--theme-line); border-radius: 8px; background: var(--theme-tint); }
+    .laws-password input { max-width: 26rem; }
+    .laws-account { margin-top: 8px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
+    .laws-account-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    @media (max-width: 560px) {
+      .laws-search { grid-template-columns: minmax(0, 1fr); }
+    }
+
     footer {
       display: flex;
       justify-content: space-between;
@@ -1564,6 +1628,11 @@
             <li>
               <a class="category-link" href="#skills">
                 <span>Навыки</span>
+              </a>
+            </li>
+            <li>
+              <a class="category-link" href="#laws">
+                <span>Законы</span>
               </a>
             </li>
             <li>
@@ -2388,6 +2457,58 @@
           <p class="guide-source">Источник опыта и бонусов: <a href="https://wiki.gta5rp.com/docs/character/skills">официальная вики GTA5RP</a>.</p>
         </section>
 
+        <section class="tool-section" id="laws" aria-labelledby="laws-title" tabindex="-1">
+          <header class="section-heading">
+            <h1 id="laws-title">Законы GTA5RP</h1>
+          </header>
+          <div class="laws-panel">
+            <form class="laws-form laws-login" id="laws-login" method="post" hidden>
+              <h2>Вход для участников семьи</h2>
+              <p class="timer-hint">Введи личный логин и пароль, выданные администратором. Для входа нужен интернет.</p>
+              <label>Логин<input name="login" type="text" autocomplete="username" autocapitalize="none" maxlength="32" required></label>
+              <label>Пароль<input name="password" type="password" autocomplete="current-password" maxlength="64" required></label>
+              <button class="laws-button" type="submit">Войти</button>
+            </form>
+            <noscript><p class="timer-hint">Для входа нужен JavaScript.</p></noscript>
+            <p class="laws-feedback" id="laws-login-status" role="status" hidden></p>
+
+            <div id="laws-private" hidden>
+              <div class="laws-toolbar">
+                <div>
+                  <h2>Поиск по законодательству</h2>
+                  <p class="laws-user" id="laws-user"></p>
+                </div>
+                <button class="laws-button" id="laws-logout" type="button">Выйти</button>
+              </div>
+              <form class="laws-form laws-search" id="laws-search" method="post">
+                <label>Номер, название или слова из статьи
+                  <input name="query" type="search" maxlength="200" placeholder="Например: 12.2 УК" required>
+                </label>
+                <label>Документ<select name="source"><option value="">Все документы</option></select></label>
+                <button class="laws-button" type="submit">Найти</button>
+              </form>
+              <p class="laws-feedback" id="laws-search-status" role="status" hidden></p>
+              <div class="laws-results" id="laws-results"></div>
+
+              <details class="laws-admin" id="laws-admin" hidden>
+                <summary>Управление доступом семьи</summary>
+                <form class="laws-form" id="laws-create-account" method="post">
+                  <label>Логин нового участника
+                    <input name="login" type="text" autocomplete="off" autocapitalize="none" minlength="3" maxlength="32" required>
+                  </label>
+                  <button class="laws-button" type="submit">Создать учётную запись</button>
+                </form>
+                <div class="laws-password" id="laws-new-password" hidden>
+                  <label><span></span><br><input type="text" autocomplete="off" readonly></label>
+                  <p class="timer-hint">Скопируй пароль и передай его участнику лично. Позже можно только сбросить пароль и выдать новый.</p>
+                </div>
+                <p class="laws-feedback" id="laws-admin-status" role="status" hidden></p>
+                <div id="laws-accounts"></div>
+              </details>
+            </div>
+          </div>
+        </section>
+
         <section class="tool-section" id="settings" aria-labelledby="settings-title" tabindex="-1">
           <header class="section-heading">
             <h1 id="settings-title">Настройки</h1>
@@ -2961,6 +3082,252 @@
 
     function searchText(text) {
       return text.toLowerCase().replaceAll('ё', 'е');
+    }
+
+    function initializeLaws() {
+      const api = 'https://smirnoff-family-laws.danillicado221.workers.dev/v1';
+      const section = document.querySelector('#laws');
+      const loginForm = section.querySelector('#laws-login');
+      const loginStatus = section.querySelector('#laws-login-status');
+      const privatePanel = section.querySelector('#laws-private');
+      const searchForm = section.querySelector('#laws-search');
+      const searchStatus = section.querySelector('#laws-search-status');
+      const results = section.querySelector('#laws-results');
+      const admin = section.querySelector('#laws-admin');
+      const accounts = section.querySelector('#laws-accounts');
+      const accountForm = section.querySelector('#laws-create-account');
+      const adminStatus = section.querySelector('#laws-admin-status');
+      const newPassword = section.querySelector('#laws-new-password');
+      const passwordField = newPassword.querySelector('input');
+      const sourceSelect = searchForm.elements.source;
+      let session;
+      let sessionRequests = new AbortController();
+      let expiry;
+      let searchVersion = 0;
+      let listVersion = 0;
+
+      function showStatus(element, message = '') {
+        element.textContent = message;
+        element.hidden = !message;
+      }
+
+      function clearPassword() {
+        passwordField.value = '';
+        newPassword.querySelector('span').textContent = '';
+        newPassword.hidden = true;
+      }
+
+      function closeSession(message) {
+        clearTimeout(expiry);
+        sessionRequests.abort();
+        sessionRequests = new AbortController();
+        session = null;
+        results.replaceChildren();
+        accounts.replaceChildren();
+        sourceSelect.length = 1;
+        admin.open = false;
+        admin.hidden = true;
+        privatePanel.hidden = true;
+        section.querySelector('#laws-user').textContent = '';
+        clearPassword();
+        searchForm.reset();
+        accountForm.reset();
+        showStatus(searchStatus);
+        showStatus(adminStatus);
+        loginForm.hidden = false;
+        showStatus(loginStatus, message);
+        if (section.matches(':target')) loginForm.elements.login.focus();
+      }
+
+      async function request(path, data, token = session?.token, signal = sessionRequests.signal) {
+        let response;
+        let result;
+        try {
+          response = await fetch(`${api}${path}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+            body: JSON.stringify(data),
+            credentials: 'omit',
+            cache: 'no-store',
+            signal: AbortSignal.any([signal, AbortSignal.timeout(12000)]),
+          });
+          result = await response.json();
+        } catch (error) {
+          if (signal.aborted) throw error;
+          throw new Error('Не удалось подключиться к базе. Проверь интернет и попробуй снова.');
+        }
+        if (signal.aborted) throw new DOMException('Запрос отменён', 'AbortError');
+        if (response.status === 401 && session && session.token === token) {
+          closeSession(result.error);
+          throw new DOMException('Сеанс завершён', 'AbortError');
+        }
+        if (!response.ok) throw new Error(result.error ?? 'Запрос не выполнен.');
+        return result;
+      }
+
+      async function perform(button, status, action) {
+        if (button) button.disabled = true;
+        showStatus(status);
+        try { await action(); }
+        catch (error) {
+          if (error.name !== 'AbortError') showStatus(status, error.message);
+        } finally {
+          if (button) button.disabled = false;
+        }
+      }
+
+      function articleLabel(article) {
+        const reference = `${article.number} ${article.source}`;
+        return article.title ? `${reference} — ${article.title}` : reference;
+      }
+
+      function showArticle(article) {
+        const card = document.createElement('article');
+        card.className = 'laws-result';
+        const source = document.createElement('p');
+        source.className = 'laws-source';
+        source.textContent = article.document;
+        const title = document.createElement('h3');
+        title.textContent = articleLabel(article);
+        const text = document.createElement('p');
+        text.className = 'laws-text';
+        text.textContent = article.body;
+        card.append(source, title, text);
+        if (/^https:\/\/forum\.gta5rp\.com\/threads\//.test(article.url)) {
+          const link = document.createElement('a');
+          link.className = 'laws-forum-link';
+          link.href = article.url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = 'Источник на форуме GTA5RP';
+          card.append(link);
+        }
+        results.replaceChildren(card);
+        showStatus(searchStatus, 'Статья найдена.');
+      }
+
+      function showMatches({ count, matches }) {
+        if (!count) {
+          showStatus(searchStatus, 'Статья не найдена. Проверь номер, сокращение или выбери другой документ.');
+          return;
+        }
+        showStatus(searchStatus, count > matches.length ? `Совпадений: ${count}. Показаны первые ${matches.length}; можно уточнить запрос.` : `Совпадений: ${count}. Выбери статью.`);
+        for (const article of matches) {
+          const button = document.createElement('button');
+          button.className = 'laws-button laws-match';
+          button.type = 'button';
+          button.textContent = articleLabel(article);
+          button.addEventListener('click', () => perform(button, searchStatus, async () => {
+            const version = ++searchVersion;
+            const result = await request('/article', { key: article.key });
+            if (version === searchVersion) showArticle(result.article);
+          }));
+          results.append(button);
+        }
+      }
+
+      function displayPassword({ login, password }) {
+        newPassword.querySelector('span').textContent = `Новый пароль для ${login}`;
+        passwordField.value = password;
+        newPassword.hidden = false;
+        if (admin.open && section.matches(':target')) {
+          passwordField.focus();
+          passwordField.select();
+        }
+      }
+
+      async function refreshAccounts() {
+        const version = ++listVersion;
+        const data = await request('/admin/list', {});
+        if (version !== listVersion) return;
+        accounts.replaceChildren();
+        if (!data.accounts.length) {
+          const empty = document.createElement('p');
+          empty.className = 'timer-hint';
+          empty.textContent = 'Участников пока нет.';
+          accounts.append(empty);
+        }
+        for (const account of data.accounts) {
+          const row = document.createElement('div');
+          row.className = 'laws-account';
+          const title = document.createElement('strong');
+          title.textContent = `${account.login} · ${account.enabled ? 'доступ открыт' : 'отключён'}`;
+          const actions = document.createElement('div');
+          actions.className = 'laws-account-actions';
+          const reset = document.createElement('button');
+          reset.className = 'laws-button';
+          reset.type = 'button';
+          reset.textContent = 'Сбросить пароль';
+          reset.addEventListener('click', () => {
+            if (!confirm(`Сбросить пароль участника «${account.login}» и завершить его сеансы?`)) return;
+            clearPassword();
+            perform(reset, adminStatus, async () => displayPassword(await request('/admin/reset', { id: account.id })));
+          });
+          const toggle = document.createElement('button');
+          toggle.className = 'laws-button';
+          toggle.type = 'button';
+          toggle.textContent = account.enabled ? 'Отключить' : 'Включить';
+          toggle.addEventListener('click', () => {
+            if (account.enabled && !confirm(`Отключить доступ участнику «${account.login}»?`)) return;
+            perform(toggle, adminStatus, async () => {
+              await request('/admin/enable', { id: account.id, enabled: !account.enabled });
+              await refreshAccounts();
+            });
+          });
+          actions.append(reset, toggle);
+          row.append(title, actions);
+          accounts.append(row);
+        }
+      }
+
+      loginForm.addEventListener('submit', event => {
+        event.preventDefault();
+        const { login, password } = loginForm.elements;
+        perform(loginForm.querySelector('button'), loginStatus, async () => {
+          session = await request('/login', { login: login.value.trim(), password: password.value });
+          expiry = setTimeout(() => closeSession('Сеанс завершён. Войди снова.'), Math.max(0, Math.min(28800000, session.expiresAt - Date.now())));
+          section.querySelector('#laws-user').textContent = `Вошёл: ${session.login}`;
+          sourceSelect.length = 1;
+          session.sources.forEach(source => sourceSelect.add(new Option(`${source.name} (${source.abbreviation})`, source.id)));
+          loginForm.reset();
+          loginForm.hidden = true;
+          privatePanel.hidden = false;
+          admin.hidden = !session.admin;
+          if (section.matches(':target')) searchForm.elements.query.focus();
+        });
+      });
+      section.querySelector('#laws-logout').addEventListener('click', () => {
+        const token = session?.token;
+        closeSession('Ты вышел из раздела.');
+        if (token) request('/logout', {}, token).catch(() => {});
+      });
+      searchForm.addEventListener('submit', event => {
+        event.preventDefault();
+        if (!session) return;
+        results.replaceChildren();
+        perform(searchForm.querySelector('button'), searchStatus, async () => {
+          const version = ++searchVersion;
+          const result = await request('/search', { query: searchForm.elements.query.value, source: sourceSelect.value });
+          if (version !== searchVersion) return;
+          if (result.article) showArticle(result.article);
+          else showMatches(result);
+        });
+      });
+      admin.addEventListener('toggle', () => {
+        if (admin.open && session?.admin) perform(null, adminStatus, refreshAccounts);
+        else clearPassword();
+      });
+      accountForm.addEventListener('submit', event => {
+        event.preventDefault();
+        if (!session?.admin) return;
+        clearPassword();
+        perform(accountForm.querySelector('button'), adminStatus, async () => {
+          displayPassword(await request('/admin/create', { login: accountForm.elements.login.value }));
+          accountForm.reset();
+          await refreshAccounts();
+        });
+      });
+      loginForm.hidden = false;
     }
 
     function initializeKitchen() {
@@ -4133,6 +4500,7 @@
     initializeFish();
     initializeMedicalGuide();
     initializeKitchen();
+    initializeLaws();
   </script>
 </body>
 </html>
