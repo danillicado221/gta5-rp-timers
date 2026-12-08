@@ -336,6 +336,22 @@
     .truck-note { margin: 10px 0; padding: 8px 11px; border-inline-start: 2px solid #74b6a2; color: #bfc9ca; background: #1b2c2d65; font-size: .83rem; }
     .truck-heading { display: flex; align-items: baseline; gap: 9px; margin: 19px 0 10px; font-size: 1.13rem; }
     .truck-heading::before { flex: 0 0 6px; height: .75em; border-radius: 2px; background: var(--guide-accent); content: ""; }
+    .truck-grid-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin: 19px 0 10px; }
+    .truck-grid-header .truck-heading { margin: 0; }
+    .truck-motion:not([hidden]) {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 34px;
+      padding: 4px 9px;
+      border: 1px solid var(--guide-line);
+      border-radius: 6px;
+      background: #19262e;
+      color: #d3e2e0;
+      font-size: .79rem;
+      cursor: pointer;
+    }
+    .truck-motion input { margin: 0; accent-color: var(--guide-accent); }
     .truck-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
@@ -382,9 +398,19 @@
       transform: rotateY(90deg);
       transform-origin: left;
     }
-    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-      .truck-upgrade { transition: transform .22s ease-out; }
-      .truck-upgrade:hover { z-index: 1; transform: perspective(1600px) translateY(-2px) rotateX(18deg) rotateY(-19deg); }
+    #trucking:has(#truck-motion-toggle:checked) .truck-upgrade {
+      rotate: var(--truck-pointer-rotation, 0deg);
+      translate: 0 var(--truck-pointer-lift, 0px);
+      transition: rotate .18s ease-out, translate .18s ease-out;
+    }
+    #trucking:has(#truck-motion-toggle:checked) .truck-card-visible {
+      animation: truck-sway 4.8s ease-in-out var(--truck-motion-delay, 0s) infinite;
+    }
+    .truck-upgrade:nth-child(2n) { --truck-motion-delay: -1.6s; }
+    .truck-upgrade:nth-child(3n) { --truck-motion-delay: -3.2s; }
+    @keyframes truck-sway {
+      0%, 100% { transform: perspective(1600px) translateY(2px) rotateX(9deg) rotateY(-9deg); }
+      50% { transform: perspective(1600px) translateY(-5px) rotateX(18deg) rotateY(-19deg); }
     }
     .truck-upgrade h3 { margin: 0; color: var(--text); font-size: .99rem; }
     .truck-upgrade p { margin: 5px 0 0; color: #bfc9ca; font-size: .82rem; }
@@ -2764,7 +2790,10 @@
           </dl>
           <p class="truck-note">Очки улучшений начисляются за выполненные заказы с 5-го уровня навыка дальнобойщика. Цена указана отдельно за каждую ступень.</p>
 
-          <h2 class="truck-heading">Улучшения с тремя уровнями</h2>
+          <div class="truck-grid-header">
+            <h2 class="truck-heading">Улучшения с тремя уровнями</h2>
+            <label class="truck-motion" hidden><input id="truck-motion-toggle" type="checkbox"> Анимация карточек</label>
+          </div>
           <div class="truck-grid">
             <article class="truck-upgrade">
               <h3>Маршрутный лист</h3>
@@ -3497,6 +3526,45 @@
       input.addEventListener('input', update);
       input.closest('label').hidden = false;
       update();
+    }
+
+    function initializeTruckCards() {
+      const section = document.querySelector('#trucking');
+      const toggle = section.querySelector('#truck-motion-toggle');
+      const motionKey = 'truck-motion';
+      const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+      const observer = new IntersectionObserver(entries => {
+        for (const { target, isIntersecting } of entries) target.classList.toggle('truck-card-visible', isIntersecting);
+      }, { rootMargin: '40px' });
+      function applyMotionPreference() {
+        toggle.checked = load(motionKey) ?? !motionPreference.matches;
+      }
+      applyMotionPreference();
+      toggle.closest('label').hidden = false;
+      toggle.addEventListener('change', () => save(motionKey, toggle.checked));
+      motionPreference.addEventListener('change', applyMotionPreference);
+
+      for (const card of section.querySelectorAll('.truck-upgrade')) {
+        observer.observe(card);
+        function tilt(event) {
+          if (!toggle.checked) return;
+          const bounds = card.getBoundingClientRect();
+          const x = (event.clientX - bounds.left) / bounds.width - .5;
+          const y = (event.clientY - bounds.top) / bounds.height - .5;
+          const angle = Math.min(10, Math.hypot(x, y) * 18);
+          card.style.setProperty('--truck-pointer-rotation', `${y.toFixed(3)} ${(-x).toFixed(3)} 0 ${angle.toFixed(2)}deg`);
+          card.style.setProperty('--truck-pointer-lift', '-4px');
+        }
+        function reset() {
+          card.style.removeProperty('--truck-pointer-rotation');
+          card.style.removeProperty('--truck-pointer-lift');
+        }
+        card.addEventListener('pointermove', tilt);
+        card.addEventListener('pointerdown', tilt);
+        card.addEventListener('pointerleave', reset);
+        card.addEventListener('pointercancel', reset);
+        card.addEventListener('lostpointercapture', reset);
+      }
     }
 
     function initializeLaws() {
@@ -4916,6 +4984,7 @@
     initializeMedicalGuide();
     initializeKitchen();
     initializeTarot();
+    initializeTruckCards();
     initializeLaws();
   </script>
 </body>
