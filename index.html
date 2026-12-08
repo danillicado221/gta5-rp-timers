@@ -259,11 +259,13 @@
     .tool-content > :is(#home, .tool-section) { scroll-margin-top: max(360px, 100vh); }
     .tool-section:not(:target, :has(:target)),
     body:has(.tool-section:target, .tool-section :target) :is(#home, #home-tools) { display: none; }
-    #home-tools { padding: 18px 0 24px; }
+    #home-tools { max-width: 68ch; padding: 22px 0 28px; color: var(--muted); line-height: 1.65; }
+    #home-tools h2 { margin-bottom: 6px; color: var(--text); font-size: 1.2rem; }
+    #home-tools h3 { margin: 18px 0 5px; color: var(--text); font-size: 1rem; }
+    #home-tools ul { margin: 6px 0 0; padding-inline-start: 1.2em; }
+    #home-tools li + li { margin-top: 7px; }
+    #home-tools a { color: var(--theme-accent); text-underline-offset: .15em; }
     #bp-farm, #predictions, #fish, #medical, #kitchen, #treasures, #bars, #map, #skills, #settings, #laws { padding-bottom: 24px; }
-    .home-tool .timer-hint { max-width: 62ch; }
-    .home-tool + .home-tool { margin-top: 12px; }
-    .home-tool a { color: inherit; text-decoration-color: var(--theme-accent); text-underline-offset: .15em; }
 
     .guide-hero {
       position: relative;
@@ -1667,52 +1669,24 @@
         </section>
 
         <section id="home-tools" aria-labelledby="home-tools-title">
-          <header class="section-heading"><h2 id="home-tools-title">Доступные инструменты</h2></header>
-          <article class="card home-tool">
-            <p class="card-tag">Ручной запуск</p>
-            <h3>Таймеры событий</h3>
-            <p class="timer-hint">Следи за «Реднеками» и «Колесом удачи» или создай свой таймер. У каждого таймера свой отсчёт и звуковой сигнал.</p>
-          </article>
-          <article class="card home-tool">
-            <p class="card-tag">Справочник</p>
-            <h3><a href="#predictions">Шар с предсказаниями</a></h3>
-            <p class="timer-hint">Вопросы для игрового шара и эффекты ответов «да» и «нет».</p>
-          </article>
-          <article class="card home-tool">
-            <p class="card-tag">Справочник</p>
-            <h3><a href="#fish">Рыба</a></h3>
-            <p class="timer-hint">Найди рыбу по названию или отфильтруй список по типу воды.</p>
-          </article>
-          <article class="card home-tool">
-            <p class="card-tag">Справочник EMS</p>
-            <h3><a href="#medical">Медпамятка</a></h3>
-            <p class="timer-hint">Подбери игровой предмет по диагнозу в GTA 5 RP.</p>
-          </article>
-          <article class="card home-tool">
-            <p class="card-tag">Книга рецептов</p>
-            <h3><a href="#kitchen">Кухня</a></h3>
-            <p class="timer-hint">Найди блюдо по названию или проверь, что можно приготовить из твоих продуктов.</p>
-          </article>
-          <article class="card home-tool">
-            <p class="card-tag">Цены находок</p>
-            <h3><a href="#treasures">Сокровище</a></h3>
-            <p class="timer-hint">Сравни цены обычного скупщика и приватного скупщика Rednecks.</p>
-          </article>
-          <article class="card home-tool">
-            <p class="card-tag">Меню заведений</p>
-            <h3><a href="#bars">Бары</a></h3>
-            <p class="timer-hint">Напитки шести заведений GTA 5 RP: стоимость, время действия и настроение.</p>
-          </article>
-          <article class="card home-tool">
-            <p class="card-tag">Карта штата</p>
-            <h3><a href="#map">Карта Лос-Сантоса</a></h3>
-            <p class="timer-hint">Бары, скупщики, места рыбалки и зоны поиска сокровищ на интерактивной карте.</p>
-          </article>
-          <article class="card home-tool">
-            <p class="card-tag">Прокачка персонажа</p>
-            <h3><a href="#skills">Навыки</a></h3>
-            <p class="timer-hint">Сколько опыта нужно, как прокачивать навыки и что открывают уровни.</p>
-          </article>
+          <h2 id="home-tools-title">Что такое Smirnoff Family</h2>
+          <p>Это панель игрока GTA 5 RP: таймеры, трекер заданий BP, карта и игровые справочники в одном месте.</p>
+
+          <h3>Зачем мы сделали сервис</h3>
+          <p>Чтобы во время игры не держать время событий в голове и не искать нужную подсказку по разным вкладкам. Можно запустить отсчёт, вернуться к игре, а когда понадобится — быстро проверить маршрут, рецепт или статью.</p>
+
+          <h3>Что здесь можно сделать</h3>
+          <ul>
+            <li><a href="#timers">Таймеры</a> — запусти отсчёт до «Реднеков», «Колеса удачи» или своего события. Когда время выйдет, сайт подаст сигнал и покажет уведомление.</li>
+            <li><a href="#bp-farm">Фарм BP</a> — отмечай выполненные задания и проверяй, сколько BP уже набралось.</li>
+            <li><a href="#map">Карта Лос-Сантоса</a> — найди бары, скупщиков, места рыбалки и зоны поиска сокровищ. В разделе <a href="#treasures">«Сокровище»</a> можно сравнить цены скупщиков.</li>
+            <li><a href="#fish">Рыба</a>, <a href="#kitchen">Кухня</a> и <a href="#bars">Бары</a> — проверь, где искать рыбу, что приготовить из своих продуктов и какой эффект даёт напиток.</li>
+            <li><a href="#predictions">Шар с предсказаниями</a>, <a href="#medical">Медпамятка</a> и <a href="#skills">Навыки</a> — посмотри эффекты ответов шара, игровые средства по диагнозу и условия прокачки.</li>
+            <li><a href="#laws">Законы</a> — найди полный текст игровой статьи по номеру или словам, например <strong>12.2 УК</strong>. Для поиска нужен интернет и личный аккаунт участника семьи.</li>
+          </ul>
+
+          <h3>С чего начать</h3>
+          <p>Выбери раздел в меню. Если хочешь изменить цвет основных элементов сайта, открой <a href="#settings">«Настройки»</a>.</p>
         </section>
 
         <section class="tool-section" id="timers" aria-labelledby="timers-title" tabindex="-1">
