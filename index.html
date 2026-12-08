@@ -336,27 +336,68 @@
     .truck-note { margin: 10px 0; padding: 8px 11px; border-inline-start: 2px solid #74b6a2; color: #bfc9ca; background: #1b2c2d65; font-size: .83rem; }
     .truck-heading { display: flex; align-items: baseline; gap: 9px; margin: 19px 0 10px; font-size: 1.13rem; }
     .truck-heading::before { flex: 0 0 6px; height: .75em; border-radius: 2px; background: var(--guide-accent); content: ""; }
-    .truck-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 10px; }
+    .truck-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+      gap: 24px 21px;
+      padding: 3px 19px 17px 3px;
+    }
     .truck-upgrade {
+      --truck-depth: 72px;
+      --truck-rim: #8bc4af;
+      --truck-edge: #5c9185;
+      --truck-face: #233f40;
+      position: relative;
       display: flex;
       flex-direction: column;
       min-width: 0;
-      padding: clamp(11px, 1.6vw, 15px);
-      border: 1px solid var(--guide-line);
-      border-radius: 13px;
-      background: radial-gradient(ellipse at 2% 0, #3e766444, transparent 75%), #181f29;
+      padding: clamp(12px, 1.7vw, 17px);
+      border: 1px solid var(--truck-edge);
+      border-top-color: var(--truck-rim);
+      border-radius: 4px 4px 0 0;
+      background: linear-gradient(148deg, var(--truck-face), #1b2530 64%, #151c26);
+      box-shadow: inset 0 0 0 2px #08161c65, 5px 13px 15px #080f18b3;
+      transform: perspective(1600px) rotateX(13deg) rotateY(-14deg);
+      transform-style: preserve-3d;
+    }
+    /* Two perpendicular faces extend behind the readable front panel. */
+    .truck-upgrade::before, .truck-upgrade::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+    }
+    .truck-upgrade::before {
+      inset: calc(100% + 1px) -1px auto;
+      height: var(--truck-depth);
+      background: linear-gradient(var(--truck-rim) 0 3px, var(--truck-edge) 15%, #354e57 53%, #172631 54% 92%, #101723);
+      transform: rotateX(-90deg);
+      transform-origin: top;
+    }
+    .truck-upgrade::after {
+      inset: 3px auto -1px calc(100% + 1px);
+      width: var(--truck-depth);
+      background: repeating-linear-gradient(90deg, transparent 0 12px, #12212b77 12px 17px),
+        linear-gradient(90deg, var(--truck-rim), var(--truck-edge) 24%, #344851 65%, #17232e);
+      border-radius: 0 2px 0 0;
+      transform: rotateY(90deg);
+      transform-origin: left;
+    }
+    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+      .truck-upgrade { transition: transform .22s ease-out; }
+      .truck-upgrade:hover { z-index: 1; transform: perspective(1600px) translateY(-2px) rotateX(18deg) rotateY(-19deg); }
     }
     .truck-upgrade h3 { margin: 0; color: var(--text); font-size: .99rem; }
     .truck-upgrade p { margin: 5px 0 0; color: #bfc9ca; font-size: .82rem; }
     .truck-levels { margin: 9px 0 0; padding: 0; list-style: none; }
     .truck-levels li { display: grid; grid-template-columns: 27px minmax(0, 1fr) auto; gap: 7px; align-items: baseline; padding: 6px 0; border-top: 1px solid #87b0a72b; font-size: .8rem; }
-    .truck-levels li span:first-child { display: inline-block; padding: 2px 3px; border-radius: 4px; background: #76c3aa24; color: #c4f0e2; font-size: .7rem; font-weight: 850; text-align: center; }
-    .truck-price { width: fit-content; padding: 2px 6px; border: 1px solid #ffc67b3a; border-radius: 5px; background: #ffc67b12; color: var(--guide-accent); font-size: .74rem; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .truck-unlock { align-items: flex-start; gap: 6px; background: radial-gradient(ellipse at 95% 0, #aa704735, transparent 80%), #191f28; }
+    .truck-levels li span:first-child { display: inline-block; padding: 2px 3px; border: 1px solid #6f9c8b80; border-radius: 4px; background: linear-gradient(#345c53, #1d3836); box-shadow: 0 2px #101e26; color: #d3f4e9; font-size: .7rem; font-weight: 850; text-align: center; }
+    .truck-price { width: fit-content; padding: 2px 6px; border: 1px solid #b78a5475; border-top-color: #e6b575a1; border-radius: 4px; background: linear-gradient(#544130, #312923); box-shadow: 0 2px #181815; color: var(--guide-accent); font-size: .74rem; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .truck-unlock { --truck-rim: #cca165; --truck-edge: #946c46; --truck-face: #48372c; align-items: flex-start; gap: 7px; }
     .truck-unlock .truck-price { margin-top: auto; }
     @media (max-width: 520px) {
       #trucking .guide-hero::before { background: linear-gradient(90deg, #0d141bf8 0%, #101b24c7 47%, #141e29a0); }
       #trucking .guide-hero-art { object-position: right 58%; }
+      .truck-upgrade { --truck-depth: 62px; }
     }
     @media (max-width: 420px) {
       .truck-levels li { grid-template-columns: 27px minmax(0, 1fr); gap: 4px 7px; }
