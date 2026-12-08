@@ -1593,6 +1593,7 @@
     .laws-login { max-width: 27rem; }
     .laws-form button { justify-self: start; }
     .laws-search { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr) auto; align-items: end; }
+    .laws-search-actions { display: flex; flex-wrap: wrap; gap: 7px; }
     .laws-button {
       min-height: 41px;
       padding: 6px 12px;
@@ -1606,6 +1607,7 @@
     .laws-button:hover { border-color: var(--theme-accent); }
     .laws-button[type="submit"] { color: #141418; background: var(--theme-accent); }
     .laws-button:disabled { opacity: .6; }
+    .laws-button[data-listening] { border-color: var(--theme-accent); background: var(--theme-tint); }
     .laws-toolbar, .laws-account { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
     .laws-user, .laws-account strong { overflow-wrap: anywhere; }
     .laws-user { color: var(--muted); font-size: .8rem; }
@@ -2906,8 +2908,12 @@
                   <input name="query" type="search" maxlength="200" placeholder="Например: 12.2 УК" required>
                 </label>
                 <label>Документ<select name="source"><option value="">Все документы</option></select></label>
-                <button class="laws-button" type="submit">Найти</button>
+                <div class="laws-search-actions">
+                  <button class="laws-button" type="submit">Найти</button>
+                  <button class="laws-button" id="laws-voice" aria-describedby="laws-voice-status" type="button" title="Распознаёт русский запрос через сервис браузера" hidden>🎙 Голосом</button>
+                </div>
               </form>
+              <p class="laws-feedback" id="laws-voice-status" role="status" hidden></p>
               <p class="laws-feedback" id="laws-search-status" role="status" hidden></p>
               <div class="laws-results" id="laws-results"></div>
 
@@ -3567,6 +3573,48 @@
       }
     }
 
+    function normalizeLawsVoiceQuery(transcript, sources) {
+      const text = transcript.replace(/\s+/gu, ' ').trim().replace(/[.!?…]+$/u, '').trim();
+      let reference = text.toLowerCase().replace(/^стать(?:я|ю|и)\s+(?:номер\s+)?/u, '');
+      const spokenSources = {
+        УК: ['у ка', 'уголовного кодекса'], ГК: ['гэ ка', 'гражданского кодекса'],
+        ДК: ['дэ ка', 'дорожного кодекса'], ЭК: ['э ка', 'этического кодекса'],
+        ПК: ['пэ ка', 'процессуального кодекса'], ТК: ['тэ ка', 'трудового кодекса'],
+        КСА: ['ка эс а', 'конституции'],
+      };
+      let suffix = '';
+      for (const { name, abbreviation } of sources) {
+        const aliases = [name.toLowerCase(), abbreviation.toLowerCase(), abbreviation.toLowerCase().split('').join(' '), ...(spokenSources[abbreviation] ?? [])];
+        const alias = aliases.find(value => reference.endsWith(` ${value}`));
+        if (!alias) continue;
+        reference = reference.slice(0, -alias.length).trimEnd().replace(/,$/u, '').trimEnd();
+        suffix = ` ${abbreviation.toUpperCase()}`;
+        break;
+      }
+
+      reference = reference.replace(/\s*(?:[.,]|\s+точка\s+)\s*/gu, '.');
+      if (/^\d+(?:\.\d+)*(?:[-–‑−]\d+|[а-яё])?$/u.test(reference)) return `${reference}${suffix}`;
+
+      const small = 'ноль один два три четыре пять шесть семь восемь девять десять одиннадцать двенадцать тринадцать четырнадцать пятнадцать шестнадцать семнадцать восемнадцать девятнадцать'.split(' ');
+      const tens = 'двадцать тридцать сорок пятьдесят шестьдесят семьдесят восемьдесят девяносто'.split(' ');
+      const hundreds = 'сто двести триста четыреста пятьсот шестьсот семьсот восемьсот девятьсот'.split(' ');
+      const spokenNumber = new RegExp(`^(?:(${hundreds.join('|')})(?: |$))?(?:(${tens.join('|')})(?: |$))?(${small.join('|')})?$`, 'u');
+      const parts = [];
+      for (const part of reference.split('.')) {
+        if (/^\d+$/u.test(part)) {
+          parts.push(part);
+          continue;
+        }
+        const match = part && spokenNumber.exec(part);
+        if (!match) return text;
+        const [, hundred, ten, last] = match;
+        const units = last ? small.indexOf(last) : 0;
+        if (ten && units >= 10) return text;
+        parts.push((hundred ? (hundreds.indexOf(hundred) + 1) * 100 : 0) + (ten ? (tens.indexOf(ten) + 2) * 10 : 0) + units);
+      }
+      return parts.join('.') + suffix;
+    }
+
     function initializeLaws() {
       const api = 'https://smirnoff-family-laws.danillicado221.workers.dev/v1';
       const section = document.querySelector('#laws');
@@ -3574,6 +3622,11 @@
       const loginStatus = section.querySelector('#laws-login-status');
       const privatePanel = section.querySelector('#laws-private');
       const searchForm = section.querySelector('#laws-search');
+      const queryField = searchForm.elements.query;
+      const searchButton = searchForm.querySelector('button[type="submit"]');
+      const voiceButton = section.querySelector('#laws-voice');
+      const voiceStatus = section.querySelector('#laws-voice-status');
+      const SpeechRecognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
       const searchStatus = section.querySelector('#laws-search-status');
       const results = section.querySelector('#laws-results');
       const admin = section.querySelector('#laws-admin');
@@ -3584,6 +3637,7 @@
       const passwordField = newPassword.querySelector('input');
       const sourceSelect = searchForm.elements.source;
       let session;
+      let recognition;
       let sessionRequests = new AbortController();
       let expiry;
       let searchVersion = 0;
@@ -3594,6 +3648,73 @@
         element.hidden = !message;
       }
 
+      function finishVoice(message = '') {
+        recognition = null;
+        voiceButton.removeAttribute('data-listening');
+        voiceButton.textContent = '🎙 Голосом';
+        showStatus(voiceStatus, message);
+      }
+
+      function cancelVoice() {
+        const active = recognition;
+        finishVoice();
+        active?.abort();
+      }
+
+      voiceButton.hidden = !SpeechRecognition;
+      voiceButton.addEventListener('click', () => {
+        if (!session) return;
+        if (recognition) {
+          cancelVoice();
+          return;
+        }
+        try {
+          const current = new SpeechRecognition();
+          recognition = current;
+          current.lang = 'ru-RU';
+          current.onresult = event => {
+            if (recognition !== current) return;
+            const transcript = event.results[event.resultIndex]?.[0]?.transcript ?? '';
+            const query = normalizeLawsVoiceQuery(transcript, session.sources);
+            if (!query) {
+              finishVoice('Речь не распознана. Попробуй ещё раз или введи запрос текстом.');
+              return;
+            }
+            queryField.value = query.slice(0, queryField.maxLength);
+            finishVoice('Проверь распознанный запрос и нажми «Найти».');
+            queryField.focus();
+          };
+          current.onerror = event => {
+            if (recognition !== current) return;
+            const errors = {
+              'not-allowed': 'Разреши доступ к микрофону в браузере или введи запрос текстом.',
+              'service-not-allowed': 'Браузер заблокировал голосовой поиск. Введи запрос текстом.',
+              'audio-capture': 'Микрофон недоступен. Проверь подключение или введи запрос текстом.',
+              'no-speech': 'Речь не распознана. Попробуй ещё раз или введи запрос текстом.',
+              network: 'Сервис распознавания недоступен. Попробуй ввести запрос текстом.',
+            };
+            finishVoice(errors[event.error] ?? 'Не удалось распознать речь. Введи запрос текстом.');
+          };
+          current.onend = () => {
+            if (recognition === current) finishVoice('Речь не распознана. Попробуй ещё раз или введи запрос текстом.');
+          };
+          current.start();
+          voiceButton.setAttribute('data-listening', '');
+          voiceButton.textContent = 'Отменить';
+          showStatus(voiceStatus, 'Скажи номер, название или слова из статьи. Например: «двенадцать точка два УК».');
+        } catch {
+          finishVoice('Не удалось включить микрофон. Введи запрос текстом.');
+        }
+      });
+      queryField.addEventListener('input', cancelVoice);
+      window.addEventListener('hashchange', () => {
+        if (!section.matches(':target') && !section.querySelector(':target')) cancelVoice();
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && recognition) cancelVoice();
+      });
+      window.addEventListener('pagehide', cancelVoice);
+
       function clearPassword() {
         passwordField.value = '';
         newPassword.querySelector('span').textContent = '';
@@ -3601,6 +3722,7 @@
       }
 
       function closeSession(message) {
+        cancelVoice();
         clearTimeout(expiry);
         sessionRequests.abort();
         sessionRequests = new AbortController();
@@ -3776,7 +3898,7 @@
           loginForm.hidden = true;
           privatePanel.hidden = false;
           admin.hidden = !session.admin;
-          if (section.matches(':target')) searchForm.elements.query.focus();
+          if (section.matches(':target')) queryField.focus();
         });
       });
       section.querySelector('#laws-logout').addEventListener('click', () => {
@@ -3787,10 +3909,11 @@
       searchForm.addEventListener('submit', event => {
         event.preventDefault();
         if (!session) return;
+        cancelVoice();
         results.replaceChildren();
-        perform(searchForm.querySelector('button'), searchStatus, async () => {
+        perform(searchButton, searchStatus, async () => {
           const version = ++searchVersion;
-          const result = await request('/search', { query: searchForm.elements.query.value, source: sourceSelect.value });
+          const result = await request('/search', { query: queryField.value, source: sourceSelect.value });
           if (version !== searchVersion) return;
           if (result.article) showArticle(result.article);
           else showMatches(result);
