@@ -14,7 +14,10 @@
       --line: #303238;
       --text: #f5f3ed;
       --muted: #a7a9b5;
-      --lime: #d7f875;
+      --theme-rgb: 215 248 117;
+      --theme-accent: rgb(var(--theme-rgb));
+      --theme-tint: rgb(var(--theme-rgb) / .08);
+      --theme-line: rgb(var(--theme-rgb) / .32);
       --pink: #ff9aaf;
       scrollbar-gutter: stable;
       font: 16px/1.5 system-ui, sans-serif;
@@ -34,7 +37,7 @@
     button, input, select { font: inherit; }
     button { cursor: pointer; }
     button:disabled { cursor: default; }
-    :focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+    :focus-visible { outline: 2px solid var(--theme-accent); outline-offset: 3px; }
     p, h1, h2 { margin: 0; }
     svg { display: block; }
     [hidden] { display: none !important; }
@@ -78,7 +81,7 @@
     }
 
     .sound input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-    .sound:has(input:focus-visible) { outline: 2px solid var(--lime); outline-offset: 3px; }
+    .sound:has(input:focus-visible) { outline: 2px solid var(--theme-accent); outline-offset: 3px; }
     .sound-track { width: 28px; height: 15px; padding: 3px; border-radius: 99px; background: #494b55; }
     .sound-track::before {
       display: block;
@@ -89,7 +92,7 @@
       content: "";
       transition: transform .18s ease;
     }
-    .sound input:checked + .sound-track { background: var(--lime); }
+    .sound input:checked + .sound-track { background: var(--theme-accent); }
     .sound input:checked + .sound-track::before { transform: translateX(13px); background: #242d16; }
 
     .hero {
@@ -148,7 +151,7 @@
       text-transform: uppercase;
       text-shadow: 2px 3px #1c1824, 0 5px 16px #0e0a16;
     }
-    .hero h1 span { display: block; margin-top: 6px; color: var(--lime); text-shadow: 3px 4px #1c1824; }
+    .hero h1 span { display: block; margin-top: 6px; color: var(--theme-accent); text-shadow: 3px 4px #1c1824; }
     .hero-copy > p:not(.hero-tag) { max-width: 34ch; color: #f0dfeb; font-size: .95rem; }
     .hero-signature {
       position: absolute;
@@ -215,9 +218,9 @@
       transition: background-color .18s ease, border-color .18s ease, color .18s ease;
     }
     .category-link[aria-current] {
-      border-color: var(--lime);
+      border-color: var(--theme-accent);
       color: #141810;
-      background: var(--lime);
+      background: var(--theme-accent);
     }
     .category-link::before {
       flex: 0 0 28px;
@@ -237,7 +240,13 @@
     .category-link[href="#bars"] { --category-y: 100%; }
     .category-link[href="#map"] { --category-x: 33.333333%; --category-y: 100%; }
     .category-link[href="#skills"] { --category-x: 66.666667%; --category-y: 100%; }
-    .category-link:hover { border-color: var(--lime); }
+    .category-link[href="#settings"]::before {
+      color: inherit;
+      background: currentColor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16'/%3E%3Cpath d='M9 4v4m6 2v4m-5 2v4' stroke-width='3'/%3E%3C/svg%3E") center / 21px 21px no-repeat;
+      filter: none;
+    }
+    .category-link:hover { border-color: var(--theme-accent); }
     .category-ideas { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
     .category-ideas li { padding: 2px 0; color: var(--muted); font-size: .78rem; }
     /* Section links should leave the shared header and navigation in view. */
@@ -245,10 +254,10 @@
     .tool-section:not(:target, :has(:target)),
     body:has(.tool-section:target, .tool-section :target) :is(#home, #home-tools) { display: none; }
     #home-tools { padding: 18px 0 24px; }
-    #bp-farm, #predictions, #fish, #medical, #kitchen, #treasures, #bars, #map, #skills { padding-bottom: 24px; }
+    #bp-farm, #predictions, #fish, #medical, #kitchen, #treasures, #bars, #map, #skills, #settings { padding-bottom: 24px; }
     .home-tool .timer-hint { max-width: 62ch; }
     .home-tool + .home-tool { margin-top: 12px; }
-    .home-tool a { color: inherit; text-decoration-color: var(--lime); text-underline-offset: .15em; }
+    .home-tool a { color: inherit; text-decoration-color: var(--theme-accent); text-underline-offset: .15em; }
 
     .guide-hero {
       position: relative;
@@ -1004,7 +1013,7 @@
     .prediction-table thead th:first-child { width: 29%; border-radius: 11px 0 0; }
     .prediction-table thead th:last-child { border-radius: 0 11px 0 0; }
     .prediction-topic { display: block; margin-top: 2px; color: var(--muted); font-size: .74rem; font-weight: 400; }
-    .prediction-yes { color: var(--lime); }
+    .prediction-yes { color: var(--theme-accent); }
     .prediction-no { color: var(--pink); }
     @media (width > 700px) {
       .prediction-table :is(th, td) + td, .prediction-table thead th + th { border-left: 1px solid var(--line); }
@@ -1039,8 +1048,8 @@
       background: var(--surface);
     }
     .bp-stats dt { color: var(--muted); font-size: .73rem; }
-    .bp-stats dd { margin: 2px 0 0; color: var(--lime); font-size: clamp(.85rem, 3vw, 1.4rem); font-weight: 850; }
-    .bp-panel { --accent: var(--lime); }
+    .bp-stats dd { margin: 2px 0 0; color: var(--theme-accent); font-size: clamp(.85rem, 3vw, 1.4rem); font-weight: 850; }
+    .bp-panel { --accent: var(--theme-accent); }
     .bp-controls { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; margin-top: 12px; }
     .bp-controls label { display: block; min-width: 0; color: var(--muted); font-size: .77rem; }
     .bp-controls :is(input[type="search"], select) {
@@ -1064,9 +1073,9 @@
     }
     .bp-promotion label { display: inline-flex; align-items: center; gap: 5px; }
     .bp-promotion label:has(input:disabled) { color: #858796; }
-    .bp-promotion input { width: 15px; height: 15px; margin: 0; accent-color: var(--lime); }
+    .bp-promotion input { width: 15px; height: 15px; margin: 0; accent-color: var(--theme-accent); }
     .bp-controls > .bp-message { grid-column: 1 / -1; margin: 0; }
-    .bp-multiplier { grid-column: 1 / -1; color: var(--lime); font-size: .78rem; font-weight: 750; }
+    .bp-multiplier { grid-column: 1 / -1; color: var(--theme-accent); font-size: .78rem; font-weight: 750; }
     .bp-group-buttons {
       display: flex;
       flex-wrap: wrap;
@@ -1083,8 +1092,8 @@
       font-size: .78rem;
       font-weight: 800;
     }
-    .bp-group-button:hover { border-color: var(--lime); }
-    .bp-group-button[aria-pressed="true"] { border-color: var(--lime); color: #141810; background: var(--lime); }
+    .bp-group-button:hover { border-color: var(--theme-accent); }
+    .bp-group-button[aria-pressed="true"] { border-color: var(--theme-accent); color: #141810; background: var(--theme-accent); }
     .bp-group { margin-top: 8px; }
     .bp-task-list { margin: 5px 0 0; padding: 0; list-style: none; }
     .bp-task {
@@ -1101,16 +1110,16 @@
     .bp-task-actions button {
       min-height: 34px;
       padding: 4px 8px;
-      border: 1px solid #d7f87550;
+      border: 1px solid var(--theme-line);
       border-radius: 7px;
-      color: var(--lime);
-      background: #d7f87514;
+      color: var(--theme-accent);
+      background: var(--theme-tint);
       font-size: .75rem;
       font-weight: 800;
     }
-    .bp-task-actions button:hover { border-color: var(--lime); }
+    .bp-task-actions button:hover { border-color: var(--theme-accent); }
     .bp-task-actions .bp-undo { border-color: var(--line); color: var(--text); background: #23242b; }
-    .bp-task[data-done] .bp-task-info { color: var(--lime); }
+    .bp-task[data-done] .bp-task-info { color: var(--theme-accent); }
     .bp-message { margin-top: 6px; color: var(--muted); font-size: .77rem; }
 
     @media (max-width: 480px) {
@@ -1138,20 +1147,20 @@
       gap: 7px;
       min-height: 36px;
       padding: 5px 11px;
-      border: 1px solid #d7f87550;
+      border: 1px solid var(--theme-line);
       border-radius: 8px;
-      color: var(--lime);
-      background: #d7f87514;
+      color: var(--theme-accent);
+      background: var(--theme-tint);
       font-size: .79rem;
       font-weight: 800;
     }
-    .add-timer:hover { background: #d7f87525; }
+    .add-timer:hover { background: rgb(var(--theme-rgb) / .15); }
     .timers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 
     .card {
-      --accent: var(--lime);
-      --tint: #d7f87514;
-      --accent-line: #d7f87550;
+      --accent: var(--theme-accent);
+      --tint: var(--theme-tint);
+      --accent-line: var(--theme-line);
       position: relative;
       overflow: hidden;
       padding: clamp(16px, 3vw, 24px);
@@ -1274,8 +1283,8 @@
     .timer-signal select { font-size: .88rem; }
     .timer-audio-settings { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 14px; margin: 0 0 12px; }
     .timer-volume { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: .83rem; }
-    .timer-volume input { width: clamp(72px, 24vw, 146px); margin: 0; accent-color: var(--lime); cursor: pointer; }
-    .timer-volume output { min-width: 4ch; color: var(--lime); text-align: right; font-variant-numeric: tabular-nums; }
+    .timer-volume input { width: clamp(72px, 24vw, 146px); margin: 0; accent-color: var(--theme-accent); cursor: pointer; }
+    .timer-volume output { min-width: 4ch; color: var(--theme-accent); text-align: right; font-variant-numeric: tabular-nums; }
     .timer-notifications {
       position: fixed;
       z-index: 20;
@@ -1297,11 +1306,11 @@
       align-items: center;
       gap: 10px;
       padding: 11px;
-      border: 1px solid #d7f87560;
+      border: 1px solid rgb(var(--theme-rgb) / .38);
       border-radius: 14px;
       color: var(--text);
       background: #22242c;
-      box-shadow: inset 0 0 20px #d7f8750d;
+      box-shadow: inset 0 0 20px rgb(var(--theme-rgb) / .05);
       animation: timer-notice-in .18s ease-out;
     }
     .timer-notice-icon {
@@ -1310,10 +1319,10 @@
       height: 36px;
       place-items: center;
       border-radius: 10px;
-      color: var(--lime);
-      background: #d7f87518;
+      color: var(--theme-accent);
+      background: var(--theme-tint);
     }
-    .timer-notice-label { color: var(--lime); font-size: .73rem; font-weight: 750; }
+    .timer-notice-label { color: var(--theme-accent); font-size: .73rem; font-weight: 750; }
     .timer-notice-name { margin-top: 2px; font-size: .92rem; font-weight: 800; overflow-wrap: anywhere; }
     .timer-notice-close {
       display: grid;
@@ -1329,7 +1338,7 @@
     @keyframes timer-notice-in {
       from { opacity: 0; transform: translateY(6px); }
     }
-    #timer-storage-status { margin: 0 0 10px; color: #ffce8b; }
+    .storage-status { margin: 0 0 10px; color: #ffce8b; }
     .actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 12px; }
     .custom .timer-form .actions { grid-template-columns: 1fr auto auto; }
     .actions button, .sound-preview {
@@ -1354,11 +1363,11 @@
     .sound-preview { min-height: 37px; font-size: .78rem; }
 
     .timer-dialog {
-      --accent: var(--lime);
+      --accent: var(--theme-accent);
       width: min(420px, calc(100% - 28px));
       max-width: none;
       padding: clamp(16px, 4vw, 24px);
-      border: 1px solid #d7f87550;
+      border: 1px solid var(--theme-line);
       border-radius: 16px;
       color: var(--text);
       background: var(--surface);
@@ -1368,6 +1377,56 @@
     .timer-dialog .timer-hint { margin: 3px 0 13px; }
     .timer-name { display: block; font-size: .79rem; font-weight: 700; }
     .timer-name input { font-weight: 400; }
+
+    .settings-panel {
+      max-width: 40rem;
+      padding: clamp(16px, 3vw, 24px);
+      border: 1px solid var(--theme-line);
+      border-radius: 16px;
+      background: radial-gradient(ellipse at top right, var(--theme-tint), transparent 70%), var(--surface);
+    }
+    .settings-panel h2 { font-size: 1rem; }
+    .settings-palette {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+      gap: 8px;
+      margin: 15px 0;
+    }
+    .settings-swatch, .settings-reset {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--text);
+      background: #23242b;
+      font-size: .83rem;
+      font-weight: 750;
+    }
+    .settings-swatch::before {
+      flex: 0 0 16px;
+      height: 16px;
+      border: 1px solid #ffffff50;
+      border-radius: 50%;
+      background: var(--swatch);
+      content: "";
+    }
+    .settings-swatch:hover, .settings-reset:hover { border-color: var(--theme-accent); }
+    .settings-swatch[aria-pressed="true"] { border-color: var(--theme-accent); background: var(--theme-tint); }
+    .settings-color-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+    .settings-color-control { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 9px; font-size: .85rem; }
+    .settings-color-control input {
+      width: 52px;
+      height: 44px;
+      padding: 5px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #23242b;
+      cursor: pointer;
+    }
+    .settings-color-row output { color: var(--theme-accent); font: .78rem ui-monospace, monospace; }
 
     footer {
       display: flex;
@@ -1507,6 +1566,11 @@
                 <span>Навыки</span>
               </a>
             </li>
+            <li>
+              <a class="category-link" href="#settings">
+                <span>Настройки</span>
+              </a>
+            </li>
           </ul>
         </nav>
         <div class="category-ideas">
@@ -1596,7 +1660,7 @@
             </label>
             <p class="timer-hint" id="timer-audio-hint">30 звуков уведомлений по 3–5 секунд. Выбери звук и нажми «Послушать». Когда время выйдет, на сайте появится уведомление с названием таймера.</p>
           </div>
-          <p class="timer-hint" id="timer-storage-status" role="status" hidden></p>
+          <p class="timer-hint storage-status" id="timer-storage-status" role="status" hidden></p>
 
           <div class="timers">
             <article class="card" data-timer="rednecks" aria-labelledby="rednecks-title">
@@ -2323,6 +2387,32 @@
           </details>
           <p class="guide-source">Источник опыта и бонусов: <a href="https://wiki.gta5rp.com/docs/character/skills">официальная вики GTA5RP</a>.</p>
         </section>
+
+        <section class="tool-section" id="settings" aria-labelledby="settings-title" tabindex="-1">
+          <header class="section-heading">
+            <h1 id="settings-title">Настройки</h1>
+          </header>
+          <p class="timer-hint storage-status" role="status" hidden></p>
+          <div class="settings-panel">
+            <h2>Цвет оформления</h2>
+            <p class="timer-hint" id="settings-color-hint">Меняет цвет выделения в меню, основных кнопок и уведомлений. Тёмные оттенки осветляются для читаемости.</p>
+            <div class="settings-palette" role="group" aria-label="Готовые цвета">
+              <button class="settings-swatch" type="button" value="#d7f875" aria-pressed="true">Лайм</button>
+              <button class="settings-swatch" type="button" value="#83c9ff" aria-pressed="false">Голубой</button>
+              <button class="settings-swatch" type="button" value="#c2a6ff" aria-pressed="false">Сиреневый</button>
+              <button class="settings-swatch" type="button" value="#ff9ab9" aria-pressed="false">Розовый</button>
+              <button class="settings-swatch" type="button" value="#ffd178" aria-pressed="false">Янтарный</button>
+              <button class="settings-swatch" type="button" value="#7ce8c8" aria-pressed="false">Мятный</button>
+            </div>
+            <div class="settings-color-row">
+              <label class="settings-color-control">Свой цвет
+                <input id="settings-color" type="color" value="#d7f875" aria-describedby="settings-color-hint">
+              </label>
+              <output id="settings-color-value" for="settings-color">#D7F875</output>
+              <button class="settings-reset" id="settings-reset" type="button">Цвет по умолчанию</button>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   </main>
@@ -2676,7 +2766,7 @@
     const sound = document.querySelector('#sound');
     const volume = document.querySelector('#timer-volume');
     const volumeValue = document.querySelector('#timer-volume-value');
-    const storageStatus = document.querySelector('#timer-storage-status');
+    const storageStatuses = document.querySelectorAll('.storage-status');
     const timerList = document.querySelector('.timers');
     const timerNotifications = document.querySelector('#timer-notifications');
     const noticeTemplate = document.querySelector('#timer-notice');
@@ -2742,12 +2832,15 @@
     const tabStorage = browserStorage('sessionStorage');
     const unsaved = new Map();
     function showStorageStatus(mode) {
-      storageStatus.hidden = mode === 'permanent';
-      storageStatus.textContent = mode === 'tab'
+      const message = mode === 'tab'
         ? 'Браузер ограничил сохранение. Таймеры и настройки сохраняются при обновлении этой вкладки, пока она открыта.'
         : mode === 'memory'
           ? 'Сохранение отключено браузером. После перезагрузки таймеры и настройки этой сессии могут сброситься.'
           : '';
+      storageStatuses.forEach(status => {
+        status.hidden = !message;
+        status.textContent = message;
+      });
     }
 
     function readStorage(storage, key) {
@@ -2817,6 +2910,54 @@
     showStorageStatus(storageAvailable(permanentStorage) && !storageKeys(tabStorage).some(key => key.startsWith(storagePrefix))
       ? 'permanent'
       : storageAvailable(tabStorage) ? 'tab' : 'memory');
+
+    function initializeAppearance() {
+      const colorKey = 'appearance.accent';
+      const picker = document.querySelector('#settings-color');
+      const output = document.querySelector('#settings-color-value');
+      const presets = document.querySelectorAll('.settings-swatch');
+
+      function luminance(channels) {
+        const [red, green, blue] = channels.map(channel => {
+          const value = channel / 255;
+          return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
+        });
+        return .2126 * red + .7152 * green + .0722 * blue;
+      }
+
+      function applyColor(value) {
+        const color = typeof value === 'string' && /^#[\da-f]{6}$/i.test(value) ? value.toLowerCase() : picker.defaultValue;
+        let channels = color.slice(1).match(/../g).map(channel => Number.parseInt(channel, 16));
+        // Keep the accent readable on the site's dark surfaces, including when used as text.
+        while (luminance(channels) < .33) channels = channels.map(channel => Math.round(channel + (255 - channel) * .1));
+        document.documentElement.style.setProperty('--theme-rgb', channels.join(' '));
+        if (picker.value !== color) picker.value = color;
+        output.value = color.toUpperCase();
+        presets.forEach(button => button.setAttribute('aria-pressed', String(button.value === color)));
+      }
+
+      presets.forEach(button => {
+        button.style.setProperty('--swatch', button.value);
+        button.addEventListener('click', () => {
+          applyColor(button.value);
+          save(colorKey, button.value);
+        });
+      });
+      picker.addEventListener('input', () => applyColor(picker.value));
+      picker.addEventListener('change', () => {
+        applyColor(picker.value);
+        save(colorKey, picker.value);
+      });
+      document.querySelector('#settings-reset').addEventListener('click', () => {
+        save(colorKey, null);
+        applyColor(null);
+      });
+      window.addEventListener('storage', event => {
+        if (event.storageArea === permanentStorage && (event.key === null || event.key === storagePrefix + colorKey)) applyColor(load(colorKey));
+      });
+      applyColor(load(colorKey));
+    }
+    initializeAppearance();
 
     function searchText(text) {
       return text.toLowerCase().replaceAll('ё', 'е');
