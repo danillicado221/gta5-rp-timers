@@ -1540,7 +1540,7 @@
               <input id="timer-volume" type="range" min="0" max="100" step="1" value="85" aria-describedby="timer-audio-hint">
               <output id="timer-volume-value" for="timer-volume">85%</output>
             </label>
-            <p class="timer-hint" id="timer-audio-hint">30 сигналов по 3–5 секунд. Выбери звук и нажми «Послушать» на карточке таймера.</p>
+            <p class="timer-hint" id="timer-audio-hint">30 новых сигналов по 3–5 секунд. Выбери звук и нажми «Послушать» на карточке таймера.</p>
           </div>
           <p class="timer-hint" id="timer-storage-status" role="status" hidden></p>
 
@@ -2614,39 +2614,50 @@
     const newTimerForm = dialog.querySelector('form');
     const nameInput = newTimerForm.querySelector('input');
     const timers = new Map();
-    // Название, тембр, интервал в секундах и ноты MIDI; 0 означает паузу.
+    // Название, тембр, интервал и ноты MIDI; массив в одной позиции — аккорд, 0 — пауза.
+    // Ключи остаются прежними, чтобы таймеры сохранили выбранный сигнал.
     const signals = new Map(Object.entries({
-      classic: ['Мелодия', 'triangle', .30, [72, 76, 79, 84, 0, 79, 76, 72, 0, 76, 79, 84]],
-      arcade: ['Аркада', 'square', .24, [67, 72, 76, 84, 0, 67, 72, 76, 86, 0, 74, 79, 83, 91, 84]],
-      pulse: ['Пульс', 'triangle', .31, [79, 79, 0, 79, 79, 0, 84, 84, 0, 79, 79, 79]],
-      bell: ['Колокольчик', 'sine', .52, [88, 83, 0, 88, 83, 0, 86, 88]],
-      alarm: ['Будильник', 'square', .28, [81, 81, 81, 0, 81, 81, 81, 0, 84, 84, 84, 81]],
-      siren: ['Сирена', 'sawtooth', .32, [67, 70, 74, 77, 74, 70, 67, 70, 74, 77, 74, 70, 67]],
-      dispatch: ['Рация', 'square', .26, [84, 0, 72, 72, 0, 84, 0, 75, 75, 0, 84, 0, 72, 84]],
-      beacon: ['Маяк', 'sine', .48, [79, 84, 0, 79, 84, 0, 79, 86, 84]],
-      double: ['Двойной сигнал', 'triangle', .32, [81, 84, 0, 0, 81, 84, 0, 0, 81, 84, 0, 81, 84]],
-      triple: ['Три коротких', 'square', .25, [76, 76, 76, 0, 0, 76, 76, 76, 0, 0, 81, 81, 81, 0, 81]],
-      rising: ['Подъём', 'triangle', .28, [60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79, 84]],
-      falling: ['Спуск', 'sine', .29, [88, 86, 84, 81, 79, 76, 74, 72, 71, 69, 67, 64, 60]],
-      fanfare: ['Фанфары', 'sawtooth', .34, [65, 65, 72, 77, 0, 74, 77, 81, 0, 77, 81, 84]],
-      victory: ['Победа', 'triangle', .29, [72, 76, 79, 83, 84, 0, 79, 81, 84, 88, 0, 91, 88]],
-      neon: ['Неон', 'sawtooth', .28, [67, 74, 70, 77, 0, 67, 74, 70, 79, 0, 70, 77, 82, 79]],
-      retro: ['Ретро-консоль', 'square', .24, [72, 72, 79, 72, 0, 75, 75, 82, 75, 0, 77, 77, 84, 77, 72]],
-      chase: ['Погоня', 'sawtooth', .24, [62, 62, 69, 62, 65, 65, 72, 65, 67, 67, 74, 67, 70, 72, 74, 79]],
-      radar: ['Радар', 'sine', .44, [81, 0, 86, 0, 81, 0, 86, 0, 93]],
-      coins: ['Монеты', 'sine', .26, [84, 91, 96, 0, 83, 90, 95, 0, 84, 91, 96, 0, 88, 96]],
-      diamond: ['Кристалл', 'sine', .36, [79, 83, 86, 90, 86, 83, 0, 81, 85, 88, 93, 88]],
-      doorbell: ['Дверной звонок', 'triangle', .48, [79, 72, 0, 79, 72, 0, 84, 76, 72]],
-      clock: ['Куранты', 'triangle', .50, [76, 72, 74, 67, 0, 67, 74, 76, 72]],
-      attention: ['Внимание', 'square', .30, [79, 76, 79, 0, 79, 76, 79, 0, 84, 81, 84, 79]],
-      urgency: ['Тревога', 'sawtooth', .27, [81, 77, 81, 77, 0, 83, 79, 83, 79, 0, 84, 81, 84, 81]],
-      horn: ['Горн', 'sawtooth', .43, [69, 74, 77, 0, 69, 74, 77, 0, 81, 77]],
-      knock: ['Стук', 'triangle', .28, [64, 60, 0, 64, 60, 0, 67, 64, 0, 67, 64, 60, 0, 64]],
-      alternator: ['Перекличка', 'square', .29, [72, 84, 72, 84, 0, 74, 86, 74, 86, 0, 76, 88, 76, 88]],
-      orbit: ['Орбита', 'sine', .34, [72, 81, 77, 88, 0, 74, 83, 79, 90, 0, 76, 84, 91]],
-      turbo: ['Турбо', 'square', .23, [64, 67, 71, 76, 0, 67, 71, 74, 79, 0, 69, 72, 76, 81, 88, 84]],
-      finish: ['Финиш', 'triangle', .34, [67, 74, 79, 0, 69, 76, 81, 0, 71, 79, 83, 86]]
+      classic: ['Сигнатура', 'chrome', .29, [[65, 72], 77, 81, 0, 76, 74, 69, 0, [67, 74], 79, 86, [72, 84]]],
+      arcade: ['Квантовый старт', 'digital', .23, [69, 76, 0, 83, 78, 0, 71, 74, 78, 86, 0, 81, 83, 86, [74, 90]]],
+      pulse: ['Импульс баса', 'bass', .34, [[57, 69], 64, 0, 67, 76, 0, 60, 72, 0, 69, 76, [64, 81]]],
+      bell: ['Хрустальная волна', 'glass', .39, [[74, 81], 86, 0, 78, 83, 0, 90, 85, 0, [78, 90]]],
+      alarm: ['Красный режим', 'alarm', .30, [74, 81, 0, 74, 86, 0, 77, 84, 0, 77, 89, [77, 84]]],
+      siren: ['Скольжение', 'sweep', .34, [69, 76, 79, 0, 66, 73, 78, 0, 71, 78, 83, 78]],
+      dispatch: ['Входящая частота', 'digital', .25, [72, 87, 0, 0, 75, 82, 77, 0, 0, 69, 81, 84, 0, 76, 88]],
+      beacon: ['Световой маяк', 'velvet', .43, [67, 79, 0, [69, 76], 84, 0, 72, 81, 88, [72, 79]]],
+      double: ['Два акцента', 'chrome', .32, [70, 77, 0, 0, [67, 74], 79, 0, 0, [65, 72], 81, 0, [69, 84]]],
+      triple: ['Пульс города', 'bass', .26, [65, 0, 72, 70, 0, 62, 0, 69, 74, 0, 67, 79, 0, 74, [67, 82]]],
+      rising: ['Высота', 'sweep', .29, [62, 69, 74, 0, 65, 72, 77, 0, 67, 76, 83, 88, 86]],
+      falling: ['Воздушный спуск', 'velvet', .31, [[74, 90], 86, 81, 0, 83, 78, 74, 0, 76, 72, 69, [62, 74]]],
+      fanfare: ['Главный выход', 'chrome', .31, [60, 72, [64, 79], 0, 67, 74, [71, 83], 0, 69, 76, 84, [72, 79, 88]]],
+      victory: ['Новый уровень', 'glass', .25, [65, 69, 76, 84, 0, 67, 71, 77, 86, 0, 69, 74, 81, 88, [77, 89]]],
+      neon: ['Фиолетовый неон', 'velvet', .28, [69, 76, 72, 0, 81, 79, 67, 74, 0, 83, 79, 65, 72, [69, 81]]],
+      retro: ['Перезагрузка', 'digital', .25, [83, 74, 0, 78, 85, 81, 0, 73, 76, 0, 88, 85, 81, 0, [76, 88]]],
+      chase: ['Ночной маршрут', 'bass', .24, [59, 66, 0, 71, 66, 0, 62, 69, 0, 76, 69, 0, 64, 71, 79, [64, 76]]],
+      radar: ['Сканер', 'sweep', .42, [76, 0, 84, 0, 79, 81, 0, 87, 0, [76, 88]]],
+      coins: ['Искры', 'glass', .24, [86, 90, 0, 85, 88, 93, 0, 88, 92, 0, 87, 91, 94, 0, [86, 93]]],
+      diamond: ['Призма', 'glass', .35, [78, [74, 86], 90, 0, 76, [71, 83], 88, 0, 85, 81, [73, 85]]],
+      doorbell: ['Умный звонок', 'chrome', .38, [76, 69, 0, 73, 81, 0, 78, 74, 81, [69, 76]]],
+      clock: ['Последний отсчёт', 'alarm', .36, [72, 0, 72, 0, 74, 0, 76, 0, 81, 84, 88]],
+      attention: ['Важное уведомление', 'chrome', .30, [[71, 78], 86, 0, 0, [69, 76], 84, 0, 0, 74, 81, 86, [74, 90]]],
+      urgency: ['Критический сигнал', 'alarm', .26, [77, 85, 77, 0, 80, 87, 80, 0, 82, 89, 82, 0, 84, 89, [82, 91]]],
+      horn: ['Звуковой шлюз', 'sweep', .36, [[64, 76], 82, 0, 69, 75, 0, [67, 79], 85, 0, 81, [69, 84]]],
+      knock: ['Дверь сейфа', 'bass', .32, [62, 62, 0, 69, 0, [65, 72], 77, 0, 67, 74, 0, [67, 79]]],
+      alternator: ['Ответ системы', 'digital', .28, [77, 84, 0, 72, 79, 0, 75, 82, 0, 70, 77, 86, [74, 89]]],
+      orbit: ['Нулевая гравитация', 'velvet', .33, [74, 81, 86, 0, 76, 83, 88, 0, 78, 85, 90, [76, 88]]],
+      turbo: ['Разгон', 'digital', .23, [61, 68, 0, 71, 73, 0, 66, 73, 78, 80, 0, 68, 76, 83, 88, [73, 85]]],
+      finish: ['Готово к выезду', 'chrome', .32, [64, 71, [76, 83], 0, 66, 73, [77, 85], 0, 69, 76, 81, [69, 76, 88]]]
     }));
+    // Слои тембра: волна, множитель частоты, громкость, задержка и длина (доли от ноты), начальный сдвиг высоты.
+    const signalVoices = {
+      chrome: [['triangle', 1, .41, 0, 1, 0], ['sine', 2, .22, 0, .52, 0], ['sine', 1, .14, .45, .55, 0]],
+      digital: [['triangle', 1, .40, 0, 1, 0], ['square', 2, .14, 0, .38, 0], ['sine', 1.5, .15, .16, .69, 0]],
+      bass: [['triangle', 1, .41, 0, 1, 0], ['sine', .5, .27, 0, .79, 7], ['triangle', 2, .17, 0, .45, 0]],
+      glass: [['sine', 1, .40, 0, 1, 0], ['sine', 2.76, .17, 0, .43, 0], ['sine', 2, .12, .43, .57, 0]],
+      alarm: [['triangle', 1, .45, 0, 1, 0], ['square', 1, .20, 0, .84, 0], ['sine', 1.5, .16, .08, .74, 0]],
+      sweep: [['triangle', 1, .42, 0, 1, -8], ['sine', 2, .21, 0, .87, -5], ['triangle', .5, .18, 0, .65, 6]],
+      velvet: [['sine', 1, .40, 0, 1, 0], ['triangle', 1.5, .19, .04, .86, 0], ['sine', 1, .13, .52, .48, 0]]
+    };
     const AudioContextClass = window.AudioContext ?? window.webkitAudioContext;
     const finishFormat = new Intl.DateTimeFormat('ru-RU', {
       day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit'
@@ -3508,37 +3519,61 @@
       if (audio.state !== 'running') return audio.resume().catch(() => {});
     }
 
+    function signalDuration(interval, steps) {
+      return interval * (steps.length + .18);
+    }
+
+    function scheduleSignal(context, channel, [, voice, interval, steps], start) {
+      let tail;
+      steps.forEach((step, index) => {
+        if (!step) return;
+        const chord = Array.isArray(step) ? step : [step];
+        const isLast = index === steps.length - 1;
+        const beatStart = start + index * interval;
+        const beatLength = isLast ? signalDuration(interval, steps) - index * interval : interval * .92;
+        const strength = (index % 4 === 0 || isLast ? 1 : .86) / Math.sqrt(chord.length);
+        for (const midi of chord) {
+          const pitch = 440 * 2 ** ((midi - 69) / 12);
+          for (const [type, multiplier, amplitude, delay, span, sweep] of signalVoices[voice]) {
+            const time = beatStart + beatLength * delay;
+            const length = beatLength * span;
+            const end = time + length;
+            const peak = amplitude * strength;
+            const note = context.createOscillator();
+            const envelope = context.createGain();
+            note.type = type;
+            note.frequency.value = pitch * multiplier;
+            if (sweep) {
+              note.detune.setValueAtTime(sweep * 100, time);
+              note.detune.linearRampToValueAtTime(0, time + length * .53);
+            }
+            envelope.gain.setValueAtTime(.0001, time);
+            envelope.gain.linearRampToValueAtTime(peak, time + Math.min(.016, length * .15));
+            envelope.gain.exponentialRampToValueAtTime(peak * .62, time + length * .56);
+            envelope.gain.exponentialRampToValueAtTime(.0001, end);
+            note.connect(envelope).connect(channel);
+            note.start(time);
+            note.stop(end);
+            if (isLast && span === 1) tail = note;
+          }
+        }
+      });
+      return tail;
+    }
+
     function playSignal(key, preview = false) {
       if (!sound.checked || audio?.state !== 'running') return;
-      const [, type, interval, notes] = signals.get(key);
-      const level = { sine: .48, triangle: .50, square: .34, sawtooth: .39 }[type];
-      const length = interval * .94;
-      const start = audio.currentTime + 0.02;
       const channel = audio.createGain();
       if (preview) {
         activePreview?.disconnect();
         activePreview = channel;
       }
       channel.connect(audioInput);
-      notes.forEach((midi, index) => {
-        if (!midi) return;
-        const time = start + index * interval;
-        const note = audio.createOscillator();
-        const envelope = audio.createGain();
-        note.type = type;
-        note.frequency.value = 440 * 2 ** ((midi - 69) / 12);
-        envelope.gain.setValueAtTime(0.001, time);
-        envelope.gain.exponentialRampToValueAtTime(level, time + 0.017);
-        envelope.gain.setValueAtTime(level * .86, time + length * .67);
-        envelope.gain.exponentialRampToValueAtTime(0.001, time + length);
-        note.connect(envelope).connect(channel);
-        note.start(time);
-        note.stop(time + length);
-        if (index === notes.length - 1) note.addEventListener('ended', () => {
-          channel.disconnect();
-          if (activePreview === channel) activePreview = null;
-        }, { once: true });
-      });
+      const tail = scheduleSignal(audio, channel, signals.get(key), audio.currentTime + .02);
+      tail.addEventListener('ended', () => {
+        channel.disconnect();
+        if (activePreview === channel) activePreview = null;
+      }, { once: true });
     }
 
     function addSignalControls(form, preferred, fallback = 'classic') {
@@ -3547,7 +3582,7 @@
       const preview = controls.querySelector('.sound-preview');
       const initial = signals.has(preferred) ? preferred : fallback;
       signals.forEach(([label, , interval, notes], id) => {
-        const seconds = (interval * (notes.length - .06)).toFixed(1).replace('.', ',');
+        const seconds = signalDuration(interval, notes).toFixed(1).replace('.', ',');
         signal.add(new Option(`${label} · ${seconds} с`, id, id === initial));
       });
       signal.value = initial;
