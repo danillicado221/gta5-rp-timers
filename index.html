@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w0RfQ3wdqmkj0dwMAazq8hUISm+RA/P0bGCm8J1yU+k=' 'strict-dynamic'; style-src 'unsafe-inline'; connect-src https://smirnoff-family-laws.danillicado221.workers.dev; img-src data: blob:; media-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lFm/NM+W9+O+ltggbA8n5jICkQ0Y3yvg7HRkkawp5gc=' 'strict-dynamic'; style-src 'unsafe-inline'; connect-src https://smirnoff-family-laws.danillicado221.workers.dev; img-src data: blob:; media-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>Вход · Smirnoff Family</title>
   <style>
     * { box-sizing: border-box; }
@@ -50,7 +50,13 @@
       status.textContent = 'Открой сайт в отдельной вкладке.';
       return;
     }
+    const sessionKey = 'gta5-rp-timers.family-session.v1';
     let token;
+    try { token = sessionStorage.getItem(sessionKey); } catch { /* Вход доступен и без хранилища. */ }
+    function clearSession() {
+      token = null;
+      try { sessionStorage.removeItem(sessionKey); } catch { /* Хранилище отключено. */ }
+    }
     let active = false;
     const pending = new AbortController();
     function signOut() {
@@ -60,7 +66,7 @@
       document.documentElement.hidden = true;
       document.querySelectorAll('audio').forEach(element => element.pause());
       const ended = token;
-      token = null;
+      clearSession();
       fetch(api + '/logout', {
         method: 'POST', body: '{}', keepalive: true, credentials: 'omit', cache: 'no-store',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${ended}` },
@@ -83,7 +89,10 @@
       } catch {
         throw new Error('Не удалось подключиться к серверу. Проверь интернет и попробуй снова.');
       }
-      if (response.status === 401 && active) signOut();
+      if (response.status === 401) {
+        if (active) signOut();
+        else clearSession();
+      }
       const result = await response.json().catch(() => null);
       if (!response.ok || !result) throw new Error(result?.error || 'Сервер временно недоступен. Попробуй позже.');
       return result;
@@ -140,30 +149,45 @@
       if (window.familyAccess) throw new Error('Ошибка запуска приложения.');
       window.scrollTo(0, 0);
     }
-    form.addEventListener('submit', async event => {
-      event.preventDefault();
-      if (submit.disabled) return;
+    async function enter(resuming) {
       submit.disabled = true;
       status.className = '';
-      status.textContent = 'Проверяем данные…';
+      status.textContent = resuming ? 'Восстанавливаем сеанс…' : 'Проверяем данные…';
       try {
-        const result = await request('/login', { login: form.elements.login.value.trim(), password: form.elements.password.value });
-        form.elements.password.value = '';
-        const { token: access, ...session } = result;
-        if (!access || !Number.isFinite(session.expiresAt)) throw new Error('Сервер не подтвердил вход.');
-        token = access;
+        let session;
+        if (resuming) {
+          session = await request('/resume');
+        } else {
+          clearSession();
+          const result = await request('/login', { login: form.elements.login.value.trim(), password: form.elements.password.value });
+          form.elements.password.value = '';
+          ({ token, ...session } = result);
+        }
+        if (!token || !Number.isFinite(session.expiresAt) || session.expiresAt <= Date.now()) {
+          clearSession();
+          throw new Error('Сеанс завершён. Войди снова.');
+        }
         status.textContent = 'Загружаем приложение…';
         const html = await request('/app');
         await mount(html, session);
+        if (active) {
+          try { sessionStorage.setItem(sessionKey, token); } catch { /* Вкладка работает без сохранения сеанса. */ }
+        }
       } catch (error) {
         if (active) return signOut();
         token = null;
         status.className = 'error';
         status.textContent = error.message;
         submit.disabled = false;
+        form.hidden = false;
       }
+    }
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!submit.disabled) enter(false);
     });
-    form.hidden = false;
+    if (token) enter(true);
+    else form.hidden = false;
   })();
   </script>
 </body>
